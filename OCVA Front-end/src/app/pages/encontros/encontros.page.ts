@@ -85,10 +85,8 @@ export class EncontrosPage implements OnInit {
       ensaios: this.ensaiosService.listar()
     }).subscribe({
       next: ({ futuros, passados, ensaios }) => {
-        // Não passaram: do mais próximo ao mais distante (a aba Ensaios mostra só os que já aconteceram)
-        this.naoPassaram = this.modo === 'ensaios'
-          ? []
-          : futuros.map((encontro) => this.deEncontro(encontro)).filter((item) => this.pertenceAba(item));
+        // Não passaram: do mais próximo ao mais distante
+        this.naoPassaram = futuros.map((encontro) => this.deEncontro(encontro)).filter((item) => this.pertenceAba(item));
 
         // Já passaram: ensaios registrados + encontros que não viram ensaio (ex.: reuniões),
         // do mais recente ao mais antigo
@@ -99,12 +97,10 @@ export class EncontrosPage implements OnInit {
           ...passados.map((encontro) => this.deEncontro(encontro))
         ];
 
-        // Itens com data futura ficam em "Não passaram" (só na aba Encontros)
+        // Itens com data futura ficam em "Não passaram"
         for (const item of itens.filter((item) => this.pertenceAba(item))) {
           if (item.data > agora) {
-            if (this.modo === 'encontros') {
-              this.naoPassaram.push(item);
-            }
+            this.naoPassaram.push(item);
           } else {
             this.jaPassaram.push(item);
           }
@@ -121,7 +117,7 @@ export class EncontrosPage implements OnInit {
   }
 
   get titulo(): string {
-    return this.modo === 'ensaios' ? 'Ensaios realizados' : 'Arquivo de encontros';
+    return this.modo === 'ensaios' ? 'Arquivo de ensaios' : 'Arquivo de encontros';
   }
 
   // Aba Ensaios: só o tipo "Ensaio". Aba Encontros: todos os outros tipos.
