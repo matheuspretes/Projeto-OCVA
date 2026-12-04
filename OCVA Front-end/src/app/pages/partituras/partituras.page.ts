@@ -10,6 +10,9 @@ import { Partitura } from '../../models/partitura';
 import { PartiturasService } from '../../services/partituras-service';
 import { Usuario } from '../../models/usuario';
 import { UsuarioService } from '../../services/usuario-service';
+import { EventosService } from '../../services/eventos-service';
+import { EventosMarcadosService } from '../../services/eventos-marcados-service';
+import { forkJoin } from 'rxjs';
 import { AppLayoutComponent } from 'src/app/components/app-layout/app-layout.component';
 
 @Component({
@@ -35,9 +38,14 @@ export class PartiturasPage implements OnInit {
   arquivo: File | null = null;
   mostrarPublicacao = false;
 
+  // Títulos de todos os eventos cadastrados (que já aconteceram ou não)
+  eventosCadastrados: string[] = [];
+
   constructor(
     private service: PartiturasService,
     private usuarioService: UsuarioService,
+    private eventosService: EventosService,
+    private eventosMarcadosService: EventosMarcadosService,
     private toastController: ToastController
   ) {
     addIcons({ calendarOutline, documentTextOutline, downloadOutline, homeOutline, keyOutline, musicalNoteOutline, musicalNotesOutline, peopleOutline, personOutline, trashOutline });
@@ -46,6 +54,29 @@ export class PartiturasPage implements OnInit {
   ngOnInit() {
     this.usuario = this.usuarioService.buscarAutenticacao();
     this.carregar();
+    this.carregarEventos();
+  }
+
+  // Eventos marcados (ainda não aconteceram) + eventos realizados, sem repetir nomes
+  carregarEventos() {
+    forkJoin({
+      marcados: this.eventosMarcadosService.listar(),
+      realizados: this.eventosService.listar()
+    }).subscribe({
+      next: ({ marcados, realizados }) => {
+        const titulos = [...marcados, ...realizados]
+          .map((evento) => (evento.titulo || '').trim())
+          .filter((titulo) => titulo !== '');
+        this.eventosCadastrados = Array.from(new Set(titulos)).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      },
+      error: () => this.eventosCadastrados = []
+    });
+  }
+
+  // Filtro de eventos: todos os eventos cadastrados + eventos já usados em partituras antigas
+  get opcoesDeEvento(): string[] {
+    const usados = this.valoresDoCampo('evento').filter((nome) => !this.eventosCadastrados.includes(nome));
+    return [...this.eventosCadastrados, ...usados];
   }
 
   podePublicar(): boolean {

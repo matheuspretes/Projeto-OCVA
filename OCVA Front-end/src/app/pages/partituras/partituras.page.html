@@ -10,7 +10,10 @@
         <ion-input label="Compositor" label-placement="stacked" [(ngModel)]="compositor" placeholder="Ex.: J. Pachelbel"></ion-input>
         <ion-input label="Instrumento" label-placement="stacked" [(ngModel)]="instrumento" placeholder="Ex.: Violino I"></ion-input>
         <ion-input label="Categoria" label-placement="stacked" [(ngModel)]="categoria" placeholder="Ex.: Erudito"></ion-input>
-        <ion-input label="Evento" label-placement="stacked" [(ngModel)]="evento" placeholder="Ex.: Culto de Santa Ceia"></ion-input>
+        <ion-select label="Evento" label-placement="stacked" [(ngModel)]="evento" placeholder="Escolha um evento (opcional)" interface="popover">
+          <ion-select-option value="">Nenhum evento</ion-select-option>
+          <ion-select-option *ngFor="let item of eventosCadastrados" [value]="item">{{ item }}</ion-select-option>
+        </ion-select>
         <input type="file" accept="application/pdf" (change)="selecionarArquivo($event)">
         <ion-button (click)="publicar()"><ion-icon slot="start" name="download-outline"></ion-icon>Publicar PDF</ion-button>
       </section>
@@ -28,7 +31,7 @@
         </ion-select>
         <ion-select [(ngModel)]="filtroEvento" (ionChange)="aplicarFiltros()" placeholder="Todos os eventos">
           <ion-select-option value="">Todos os eventos</ion-select-option>
-          <ion-select-option *ngFor="let item of valoresDoCampo('evento')" [value]="item">{{ item }}</ion-select-option>
+          <ion-select-option *ngFor="let item of opcoesDeEvento" [value]="item">{{ item }}</ion-select-option>
         </ion-select>
       </section>
       <h2 class="section-title">{{ partiturasFiltradas.length }} PARTITURAS</h2>
