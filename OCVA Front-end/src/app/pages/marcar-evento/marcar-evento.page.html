@@ -9,7 +9,8 @@
       <section class="form-card">
         <header class="form-heading">
           <h1><ion-icon name="calendar-outline"></ion-icon> Dados do evento</h1>
-          <p>Os músicos dizem se vão na página inicial. Depois da data, o evento vai para o Arquivo com quem respondeu "Vou" como participante.</p>
+          <p *ngIf="!modoEdicao">Ao marcar, o sistema também marca, no mesmo horário do evento, um ensaio em cada segunda e quarta-feira até a data e outro na véspera ("Ensaio 1", "Ensaio 2"...), além da "Passagem de som" uma hora antes do evento.</p>
+          <p *ngIf="modoEdicao">Alterar a data do evento não muda os ensaios já marcados para ele.</p>
         </header>
 
         <form [formGroup]="formGroup" (ngSubmit)="salvar()">
@@ -41,6 +42,14 @@
           <div class="field">
             <ion-label>Título do evento</ion-label>
             <ion-input class="field-input" placeholder="Ex.: Concerto de Natal" formControlName="titulo" maxlength="120"></ion-input>
+          </div>
+
+          <div class="field">
+            <ion-label>Maestro responsável</ion-label>
+            <ion-select class="field-input" placeholder="Selecione o maestro" formControlName="maestroId" interface="popover">
+              <ion-select-option *ngFor="let maestro of maestros" [value]="maestro.id">{{ maestro.nome }}</ion-select-option>
+            </ion-select>
+            <small *ngIf="maestros.length === 0" class="eligibility-empty">Nenhum maestro ativo cadastrado.</small>
           </div>
 
           <div class="two-columns">

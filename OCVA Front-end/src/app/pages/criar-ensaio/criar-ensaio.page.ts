@@ -23,6 +23,7 @@ import { EnsaioRequest } from 'src/app/models/ensaio';
 import { Usuario } from 'src/app/models/usuario';
 import { EnsaiosService } from 'src/app/services/ensaios-service';
 import { UsuarioService } from 'src/app/services/usuario-service';
+import { AgendaOpcoesService, OpcaoEvento, chaveDoEvento, idsDoEvento } from 'src/app/services/agenda-opcoes';
 import { AppLayoutComponent } from 'src/app/components/app-layout/app-layout.component';
 
 @Component({
@@ -49,10 +50,23 @@ export class CriarEnsaioPage implements OnInit {
   ensaioId: number | null = null;
   modoEdicao = false;
 
+  // Ensaio registrado aqui já aconteceu: a data vai até hoje
+  hoje = this.dataLocal(new Date());
+  maestros: Usuario[] = [];
+  eventos: OpcaoEvento[] = [];
+
+  // Tipo do ensaio (ex.: "Reunião" em registros antigos). Só ensaios precisam de evento.
+  tipo: string | null = null;
+
+  // Instrumentos e partituras do ensaio, reenviados para não serem apagados
+  private instrumentos: { instrumento: string; quantidade: number }[] = [];
+  private partituraIds: number[] = [];
+
   constructor(
     private formBuilder: FormBuilder,
     private usuarioService: UsuarioService,
     private ensaiosService: EnsaiosService,
+    private agendaOpcoes: AgendaOpcoesService,
     private toastController: ToastController,
     private alertController: AlertController,
     private router: Router,
@@ -67,23 +81,28 @@ export class CriarEnsaioPage implements OnInit {
 
     this.formGroup = this.formBuilder.group({
       titulo: ['', Validators.required],
-      data: ['', Validators.required],
+      data: [this.dataLocal(new Date()), Validators.required],
       horario: ['', Validators.required],
       descricao: ['', Validators.required],
+      maestroId: [null, Validators.required],
+      evento: [null, Validators.required],
       musicos: [[], Validators.required]
     });
   }
 
   ngOnInit() {
     const usuarioAutenticado = this.usuarioService.buscarAutenticacao();
-    if (usuarioAutenticado?.tipo !== 'diretoria') {
+    if (!this.podeUsar(usuarioAutenticado)) {
       this.router.navigate(['/ensaios']);
       return;
     }
 
+    // Músicos desativados não podem ser escalados
     this.usuarioService.listar().subscribe((usuarios) => {
-      this.musicos = usuarios.filter((usuario) => usuario.tipo === 'musico');
+      this.musicos = usuarios.filter((usuario) => usuario.tipo === 'musico' && usuario.ativo !== false);
     });
+    this.agendaOpcoes.maestros().subscribe((maestros) => this.maestros = maestros);
+    this.agendaOpcoes.eventos().subscribe((eventos) => this.eventos = eventos);
 
     this.route.queryParamMap.subscribe((params) => {
       const idParam = params.get('id');
@@ -120,8 +139,29 @@ export class CriarEnsaioPage implements OnInit {
           data: dataStr,
           horario: horaStr,
           descricao: ensaio.descricao || '',
+          maestroId: ensaio.maestro?.id ?? null,
+          evento: chaveDoEvento(ensaio.evento),
           musicos: ensaio.musicos || []
         });
+
+        this.tipo = ensaio.tipo || null;
+        if (!this.ehEnsaio) {
+          // Registros de outros tipos (ex.: Reunião) não precisam de evento
+          this.formGroup.get('evento')?.clearValidators();
+          this.formGroup.get('evento')?.updateValueAndValidity();
+        }
+        this.instrumentos = (ensaio.instrumentos || []).map((item: any) => ({ instrumento: item.instrumento, quantidade: item.quantidade }));
+        this.partituraIds = (ensaio.partituras || []).map((partitura: any) => partitura.id);
+
+        // Quem já estava no ensaio continua na lista, mesmo se tiver sido desativado depois
+        for (const musico of ensaio.musicos || []) {
+          if (!this.musicos.some((m) => m.id === musico.id)) {
+            this.musicos = [...this.musicos, musico];
+          }
+        }
+        if (ensaio.maestro && !this.maestros.some((m) => m.id === ensaio.maestro.id)) {
+          this.maestros = [...this.maestros, ensaio.maestro];
+        }
         this.isSaving = false;
       },
       error: async () => {
@@ -135,6 +175,15 @@ export class CriarEnsaioPage implements OnInit {
         this.router.navigate(['/ensaios']);
       }
     });
+  }
+
+  // Maestro e diretoria podem registrar e editar ensaios
+  private podeUsar(usuario: any): boolean {
+    return usuario?.tipo === 'maestro' || usuario?.tipo === 'diretoria';
+  }
+
+  get ehEnsaio(): boolean {
+    return !this.tipo || this.tipo.trim().toLowerCase() === 'ensaio';
   }
 
   isMusicoSelecionado(musico: Usuario): boolean {
@@ -164,12 +213,21 @@ export class CriarEnsaioPage implements OnInit {
 
   async salvar() {
     const usuarioAutenticado = this.usuarioService.buscarAutenticacao();
-    if (usuarioAutenticado?.tipo !== 'diretoria') {
+    if (!this.podeUsar(usuarioAutenticado)) {
       this.router.navigate(['/ensaios']);
       return;
     }
 
     this.submitted = true;
+    if (this.formGroup.value.data && this.formGroup.value.data > this.hoje) {
+      const aviso = await this.toastController.create({
+        message: 'Só é possível registrar ensaios de hoje ou de dias anteriores.',
+        duration: 2500,
+        color: 'warning'
+      });
+      await aviso.present();
+      return;
+    }
     if (this.formGroup.invalid) {
       const t = await this.toastController.create({ 
         message: 'Preencha todos os campos obrigatórios', 
@@ -193,7 +251,11 @@ export class CriarEnsaioPage implements OnInit {
       musicoIds: (form.musicos || [])
         .map((musico: Usuario | { id?: number }) => musico.id)
         .filter((id: number | undefined): id is number => id !== undefined),
-      criadorId: usuarioAutenticado?.id
+      criadorId: usuarioAutenticado?.id,
+      maestroId: Number(form.maestroId),
+      ...idsDoEvento(form.evento),
+      instrumentos: this.instrumentos,
+      partituraIds: this.partituraIds
     };
 
     const requisicao = this.modoEdicao && this.ensaioId
@@ -203,7 +265,7 @@ export class CriarEnsaioPage implements OnInit {
     requisicao.subscribe({
       next: async () => {
         const toast = await this.toastController.create({
-          message: this.modoEdicao ? 'Ensaio atualizado com sucesso' : 'Ensaio salvo com sucesso',
+          message: this.modoEdicao ? 'Ensaio atualizado com sucesso' : 'Ensaio registrado com sucesso',
           duration: 1500,
           color: 'success'
         });
@@ -211,9 +273,9 @@ export class CriarEnsaioPage implements OnInit {
         this.router.navigate(['/ensaios']);
         this.isSaving = false;
       },
-      error: async () => {
+      error: async (erro) => {
         const toast = await this.toastController.create({
-          message: this.modoEdicao ? 'Erro ao atualizar ensaio' : 'Erro ao salvar ensaio',
+          message: erro?.error?.message || (this.modoEdicao ? 'Erro ao atualizar ensaio' : 'Erro ao salvar ensaio'),
           duration: 2000,
           color: 'danger'
         });
@@ -260,5 +322,12 @@ export class CriarEnsaioPage implements OnInit {
     });
 
     await alert.present();
+  }
+
+  // Data de hoje no formato aaaa-mm-dd (fuso do navegador)
+  private dataLocal(data: Date): string {
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const dia = String(data.getDate()).padStart(2, '0');
+    return `${data.getFullYear()}-${mes}-${dia}`;
   }
 }
