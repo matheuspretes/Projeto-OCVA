@@ -5,7 +5,7 @@ import { AlertController, ToastController } from '@ionic/angular';
 import { IonButton, IonIcon, IonSpinner } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
-  calendarOutline, createOutline, musicalNote, musicalNotesOutline, peopleOutline,
+  addCircleOutline, calendarOutline, createOutline, musicalNote, musicalNotesOutline, peopleOutline,
   personOutline, starOutline, trashOutline
 } from 'ionicons/icons';
 import { Observable, forkJoin } from 'rxjs';
@@ -57,7 +57,7 @@ export class EncontrosPage implements OnInit {
     private toastController: ToastController
   ) {
     addIcons({
-      calendarOutline, createOutline, musicalNote, musicalNotesOutline, peopleOutline,
+      addCircleOutline, calendarOutline, createOutline, musicalNote, musicalNotesOutline, peopleOutline,
       personOutline, starOutline, trashOutline
     });
   }
@@ -157,6 +157,11 @@ export class EncontrosPage implements OnInit {
     } else if (this.podeEditar(item)) {
       this.editar(item);
     }
+  }
+
+  // Registro de um ensaio que já aconteceu (hoje ou antes)
+  registrarEnsaio() {
+    this.router.navigate(['/criar-ensaio']);
   }
 
   marcarEncontro() {

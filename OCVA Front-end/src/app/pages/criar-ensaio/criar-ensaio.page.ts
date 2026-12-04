@@ -49,6 +49,9 @@ export class CriarEnsaioPage implements OnInit {
   isSaving = false;
   ensaioId: number | null = null;
   modoEdicao = false;
+
+  // Ensaio registrado aqui já aconteceu: a data vai até hoje
+  hoje = this.dataLocal(new Date());
   maestros: Usuario[] = [];
   eventos: OpcaoEvento[] = [];
 
@@ -78,7 +81,7 @@ export class CriarEnsaioPage implements OnInit {
 
     this.formGroup = this.formBuilder.group({
       titulo: ['', Validators.required],
-      data: ['', Validators.required],
+      data: [this.dataLocal(new Date()), Validators.required],
       horario: ['', Validators.required],
       descricao: ['', Validators.required],
       maestroId: [null, Validators.required],
@@ -89,7 +92,7 @@ export class CriarEnsaioPage implements OnInit {
 
   ngOnInit() {
     const usuarioAutenticado = this.usuarioService.buscarAutenticacao();
-    if (usuarioAutenticado?.tipo !== 'diretoria') {
+    if (!this.podeUsar(usuarioAutenticado)) {
       this.router.navigate(['/ensaios']);
       return;
     }
@@ -174,6 +177,11 @@ export class CriarEnsaioPage implements OnInit {
     });
   }
 
+  // Maestro e diretoria podem registrar e editar ensaios
+  private podeUsar(usuario: any): boolean {
+    return usuario?.tipo === 'maestro' || usuario?.tipo === 'diretoria';
+  }
+
   get ehEnsaio(): boolean {
     return !this.tipo || this.tipo.trim().toLowerCase() === 'ensaio';
   }
@@ -205,12 +213,21 @@ export class CriarEnsaioPage implements OnInit {
 
   async salvar() {
     const usuarioAutenticado = this.usuarioService.buscarAutenticacao();
-    if (usuarioAutenticado?.tipo !== 'diretoria') {
+    if (!this.podeUsar(usuarioAutenticado)) {
       this.router.navigate(['/ensaios']);
       return;
     }
 
     this.submitted = true;
+    if (this.formGroup.value.data && this.formGroup.value.data > this.hoje) {
+      const aviso = await this.toastController.create({
+        message: 'Só é possível registrar ensaios de hoje ou de dias anteriores.',
+        duration: 2500,
+        color: 'warning'
+      });
+      await aviso.present();
+      return;
+    }
     if (this.formGroup.invalid) {
       const t = await this.toastController.create({ 
         message: 'Preencha todos os campos obrigatórios', 
@@ -248,7 +265,7 @@ export class CriarEnsaioPage implements OnInit {
     requisicao.subscribe({
       next: async () => {
         const toast = await this.toastController.create({
-          message: this.modoEdicao ? 'Ensaio atualizado com sucesso' : 'Ensaio salvo com sucesso',
+          message: this.modoEdicao ? 'Ensaio atualizado com sucesso' : 'Ensaio registrado com sucesso',
           duration: 1500,
           color: 'success'
         });
@@ -305,5 +322,12 @@ export class CriarEnsaioPage implements OnInit {
     });
 
     await alert.present();
+  }
+
+  // Data de hoje no formato aaaa-mm-dd (fuso do navegador)
+  private dataLocal(data: Date): string {
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const dia = String(data.getDate()).padStart(2, '0');
+    return `${data.getFullYear()}-${mes}-${dia}`;
   }
 }

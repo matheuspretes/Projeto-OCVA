@@ -1,4 +1,4 @@
-<app-layout [titulo]="modoEdicao ? 'Editar ensaio' : 'Novo ensaio'" icone="musical-notes-outline" secao="/ensaios">
+<app-layout [titulo]="modoEdicao ? 'Editar ensaio' : 'Registrar ensaio'" icone="musical-notes-outline" secao="/ensaios">
   <a acoes class="topbar-link" routerLink="/ensaios">
     <ion-icon name="arrow-back-outline"></ion-icon>
     <span>Voltar aos ensaios</span>
@@ -12,7 +12,8 @@
           <ion-icon name="musical-notes-outline"></ion-icon>
           <h2>Dados do ensaio</h2>
         </div>
-        <p class="subtitulo">Informe a data, o horário e quem participará.</p>
+        <p class="subtitulo" *ngIf="!modoEdicao">Registre um ensaio que já aconteceu (hoje ou em um dia anterior). Os músicos escolhidos entram com presença, que pode ser trocada depois.</p>
+        <p class="subtitulo" *ngIf="modoEdicao">Informe a data, o horário e quem participou.</p>
       </div>
 
       <form [formGroup]="formGroup" (ngSubmit)="salvar()">
@@ -56,6 +57,7 @@
               type="date" 
               class="input-dark" 
               formControlName="data" 
+              [max]="hoje"
             />
             <span *ngIf="isInvalid('data')" class="msg-erro">Preencha a data.</span>
           </div>
@@ -112,7 +114,7 @@
 
           <button type="submit" class="btn-submit" [disabled]="isSaving">
             <ion-spinner *ngIf="isSaving" name="crescent"></ion-spinner>
-            <span *ngIf="!isSaving">+ {{ modoEdicao ? 'Atualizar ensaio' : 'Criar ensaio' }}</span>
+            <span *ngIf="!isSaving">+ {{ modoEdicao ? 'Atualizar ensaio' : 'Registrar ensaio' }}</span>
           </button>
         </div>
       </form>

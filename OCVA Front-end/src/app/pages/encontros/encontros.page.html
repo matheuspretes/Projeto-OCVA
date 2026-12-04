@@ -1,5 +1,9 @@
 <app-layout [titulo]="titulo" icone="archive-outline" [secao]="modo === 'ensaios' ? '/ensaios' : '/encontros'">
-  <ion-button acoes *ngIf="ehEquipe()" class="topbar-button" (click)="marcarEncontro()">
+  <ion-button acoes *ngIf="ehEquipe() && modo === 'ensaios'" class="topbar-button" (click)="registrarEnsaio()">
+    <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+    Registrar ensaio
+  </ion-button>
+  <ion-button acoes *ngIf="ehEquipe() && modo === 'encontros'" class="topbar-button" (click)="marcarEncontro()">
     <ion-icon name="musical-notes-outline" slot="start"></ion-icon>
     Marcar encontro
   </ion-button>
