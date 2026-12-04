@@ -304,3 +304,55 @@ $white: #f1f1f2;
     flex-wrap: wrap;
   }
 }
+
+/* Filtro por data */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: $muted;
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+.filtro input {
+  min-width: 170px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid $border;
+  border-radius: 8px;
+  background: $card;
+  color: $white;
+  font-size: .85rem;
+  color-scheme: dark;
+}
+
+.limpar {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid $border;
+  border-radius: 8px;
+  background: transparent;
+  color: $gold;
+  font-size: .85rem;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .filtro {
+    flex: 1 1 140px;
+  }
+
+  .filtro input {
+    min-width: 0;
+    width: 100%;
+  }
+}

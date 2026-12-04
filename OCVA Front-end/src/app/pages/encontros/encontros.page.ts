@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AlertController, ToastController } from '@ionic/angular';
 import { IonButton, IonIcon, IonSpinner } from '@ionic/angular/standalone';
@@ -16,6 +17,7 @@ import { Ensaio } from 'src/app/models/ensaio';
 import { EncontrosService } from 'src/app/services/encontros-service';
 import { EnsaiosService } from 'src/app/services/ensaios-service';
 import { UsuarioService } from 'src/app/services/usuario-service';
+import { dentroDoPeriodo } from 'src/app/services/filtro-data';
 
 // Um card da página: pode ser um encontro (ainda guardado como encontro) ou um ensaio já registrado
 interface ItemEncontro {
@@ -27,6 +29,7 @@ interface ItemEncontro {
   descricao: string;
   maestro?: string;
   evento?: string;
+  eventoChave?: string; // "m-3" = evento marcado 3, "e-5" = evento realizado 5
   musicos: any[];      // ensaio: músicos escalados / encontro: quem respondeu "Vou"
   rotuloMusicos: string;
 }
@@ -36,7 +39,7 @@ interface ItemEncontro {
   templateUrl: './encontros.page.html',
   styleUrls: ['./encontros.page.scss'],
   standalone: true,
-  imports: [AppLayoutComponent, CommonModule, IonButton, IonIcon, IonSpinner]
+  imports: [AppLayoutComponent, CommonModule, FormsModule, IonButton, IonIcon, IonSpinner]
 })
 export class EncontrosPage implements OnInit {
   naoPassaram: ItemEncontro[] = [];
@@ -46,6 +49,11 @@ export class EncontrosPage implements OnInit {
 
   // A mesma página mostra a aba "Ensaios" ou a aba "Encontros" (outros tipos, ex.: reuniões)
   modo: 'ensaios' | 'encontros' = 'encontros';
+
+  // Filtros (aaaa-mm-dd; vazio = sem limite). O filtro de evento só existe na aba Ensaios.
+  filtroDe = '';
+  filtroAte = '';
+  filtroEvento = '';
 
   constructor(
     private encontrosService: EncontrosService,
@@ -124,6 +132,44 @@ export class EncontrosPage implements OnInit {
   private pertenceAba(item: ItemEncontro): boolean {
     const ehEnsaio = item.tipo.trim().toLowerCase() === 'ensaio';
     return this.modo === 'ensaios' ? ehEnsaio : !ehEnsaio;
+  }
+
+  // ---------- Filtros ----------
+
+  get naoPassaramFiltrados(): ItemEncontro[] {
+    return this.naoPassaram.filter((item) => this.passaNosFiltros(item));
+  }
+
+  get jaPassaramFiltrados(): ItemEncontro[] {
+    return this.jaPassaram.filter((item) => this.passaNosFiltros(item));
+  }
+
+  // Eventos que aparecem nos ensaios da página, sem repetir
+  get opcoesDeEvento(): { chave: string; titulo: string }[] {
+    const opcoes: { chave: string; titulo: string }[] = [];
+    for (const item of [...this.naoPassaram, ...this.jaPassaram]) {
+      if (item.eventoChave && !opcoes.some((opcao) => opcao.chave === item.eventoChave)) {
+        opcoes.push({ chave: item.eventoChave, titulo: item.evento || 'Evento' });
+      }
+    }
+    return opcoes.sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR'));
+  }
+
+  get temFiltro(): boolean {
+    return !!(this.filtroDe || this.filtroAte || this.filtroEvento);
+  }
+
+  limparFiltros() {
+    this.filtroDe = '';
+    this.filtroAte = '';
+    this.filtroEvento = '';
+  }
+
+  private passaNosFiltros(item: ItemEncontro): boolean {
+    if (this.filtroEvento && item.eventoChave !== this.filtroEvento) {
+      return false;
+    }
+    return dentroDoPeriodo(item.data, this.filtroDe, this.filtroAte);
   }
 
   // ---------- Permissões ----------
@@ -225,6 +271,7 @@ export class EncontrosPage implements OnInit {
       descricao: encontro.descricao,
       maestro: encontro.maestro?.nome,
       evento: encontro.evento?.titulo,
+      eventoChave: encontro.evento ? `${encontro.evento.marcado ? 'm' : 'e'}-${encontro.evento.id}` : undefined,
       musicos: encontro.interessados || [],
       rotuloMusicos: 'CONFIRMARAM PRESENÇA'
     };
@@ -240,6 +287,7 @@ export class EncontrosPage implements OnInit {
       descricao: ensaio.descricao,
       maestro: ensaio.maestro?.nome,
       evento: ensaio.evento?.titulo,
+      eventoChave: ensaio.evento ? `${ensaio.evento.marcado ? 'm' : 'e'}-${ensaio.evento.id}` : undefined,
       musicos: ensaio.musicos || [],
       rotuloMusicos: 'MÚSICOS ESCALADOS'
     };

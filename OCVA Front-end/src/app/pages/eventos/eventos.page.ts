@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AlertController, ToastController } from '@ionic/angular';
 import { IonButton, IonIcon, IonSpinner } from '@ionic/angular/standalone';
@@ -21,6 +22,7 @@ import { EventosMarcadosService } from 'src/app/services/eventos-marcados-servic
 import { EnsaiosService } from 'src/app/services/ensaios-service';
 import { EncontrosService } from 'src/app/services/encontros-service';
 import { UsuarioService } from 'src/app/services/usuario-service';
+import { dentroDoPeriodo } from 'src/app/services/filtro-data';
 
 // Ensaio mostrado dentro do card do evento
 interface EnsaioDoEvento {
@@ -52,13 +54,17 @@ interface CardEvento {
   templateUrl: './eventos.page.html',
   styleUrls: ['./eventos.page.scss'],
   standalone: true,
-  imports: [AppLayoutComponent, CommonModule, IonIcon, IonButton, IonSpinner]
+  imports: [AppLayoutComponent, CommonModule, FormsModule, IonIcon, IonButton, IonSpinner]
 })
 export class EventosPage implements OnInit {
   proximos: CardEvento[] = [];
   realizados: CardEvento[] = [];
   carregando = true;
   usuarioAutenticado: any = null;
+
+  // Filtro por data (aaaa-mm-dd; vazio = sem limite)
+  filtroDe = '';
+  filtroAte = '';
 
   // Chave do card com a lista de ensaios aberta
   aberto: string | null = null;
@@ -109,6 +115,25 @@ export class EventosPage implements OnInit {
         this.carregando = false;
       }
     });
+  }
+
+  // ---------- Filtros ----------
+
+  get proximosFiltrados(): CardEvento[] {
+    return this.proximos.filter((card) => dentroDoPeriodo(new Date(card.data), this.filtroDe, this.filtroAte));
+  }
+
+  get realizadosFiltrados(): CardEvento[] {
+    return this.realizados.filter((card) => dentroDoPeriodo(new Date(card.data), this.filtroDe, this.filtroAte));
+  }
+
+  get temFiltro(): boolean {
+    return !!(this.filtroDe || this.filtroAte);
+  }
+
+  limparFiltros() {
+    this.filtroDe = '';
+    this.filtroAte = '';
   }
 
   // ---------- Permissões ----------
