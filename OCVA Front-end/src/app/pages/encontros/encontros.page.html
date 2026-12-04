@@ -15,12 +15,32 @@
       </div>
 
       <ng-container *ngIf="!carregando">
+        <!-- Filtros -->
+        <div class="filtros">
+          <label *ngIf="modo === 'ensaios'" class="filtro">
+            <span>Evento</span>
+            <select [(ngModel)]="filtroEvento">
+              <option value="">Todos os eventos</option>
+              <option *ngFor="let evento of opcoesDeEvento" [value]="evento.chave">{{ evento.titulo }}</option>
+            </select>
+          </label>
+          <label class="filtro">
+            <span>De</span>
+            <input type="date" [(ngModel)]="filtroDe">
+          </label>
+          <label class="filtro">
+            <span>Até</span>
+            <input type="date" [(ngModel)]="filtroAte">
+          </label>
+          <button type="button" class="limpar" *ngIf="temFiltro" (click)="limparFiltros()">Limpar filtros</button>
+        </div>
+
         <div class="section-badge-title">
           {{ modo === 'ensaios' ? 'PRÓXIMOS ENSAIOS' : 'NÃO PASSARAM' }} · DO MAIS PRÓXIMO AO MAIS DISTANTE
         </div>
-        <p *ngIf="naoPassaram.length === 0" class="vazio">{{ modo === 'ensaios' ? 'Nenhum ensaio marcado.' : 'Nenhum encontro marcado.' }}</p>
-        <div class="ensaios-grid" *ngIf="naoPassaram.length > 0">
-          <ng-container *ngFor="let item of naoPassaram">
+        <p *ngIf="naoPassaramFiltrados.length === 0" class="vazio">{{ temFiltro ? 'Nada encontrado com esses filtros.' : (modo === 'ensaios' ? 'Nenhum ensaio marcado.' : 'Nenhum encontro marcado.') }}</p>
+        <div class="ensaios-grid" *ngIf="naoPassaramFiltrados.length > 0">
+          <ng-container *ngFor="let item of naoPassaramFiltrados">
             <ng-container *ngTemplateOutlet="card; context: { $implicit: item }"></ng-container>
           </ng-container>
         </div>
@@ -28,9 +48,9 @@
         <div class="section-badge-title segunda">
           {{ modo === 'ensaios' ? 'ENSAIOS REALIZADOS' : 'JÁ PASSARAM' }} · DO MAIS RECENTE AO MAIS ANTIGO
         </div>
-        <p *ngIf="jaPassaram.length === 0" class="vazio">{{ modo === 'ensaios' ? 'Nenhum ensaio no arquivo.' : 'Nenhum encontro no arquivo.' }}</p>
-        <div class="ensaios-grid" *ngIf="jaPassaram.length > 0">
-          <ng-container *ngFor="let item of jaPassaram">
+        <p *ngIf="jaPassaramFiltrados.length === 0" class="vazio">{{ temFiltro ? 'Nada encontrado com esses filtros.' : (modo === 'ensaios' ? 'Nenhum ensaio no arquivo.' : 'Nenhum encontro no arquivo.') }}</p>
+        <div class="ensaios-grid" *ngIf="jaPassaramFiltrados.length > 0">
+          <ng-container *ngFor="let item of jaPassaramFiltrados">
             <ng-container *ngTemplateOutlet="card; context: { $implicit: item }"></ng-container>
           </ng-container>
         </div>

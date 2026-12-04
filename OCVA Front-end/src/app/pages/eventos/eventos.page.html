@@ -12,18 +12,31 @@
     <ng-container *ngIf="!carregando">
       <p class="dica">Clique em um evento para ver os ensaios dele.</p>
 
+      <!-- Filtro por data -->
+      <div class="filtros">
+        <label class="filtro">
+          <span>De</span>
+          <input type="date" [(ngModel)]="filtroDe">
+        </label>
+        <label class="filtro">
+          <span>Até</span>
+          <input type="date" [(ngModel)]="filtroAte">
+        </label>
+        <button type="button" class="limpar" *ngIf="temFiltro" (click)="limparFiltros()">Limpar filtros</button>
+      </div>
+
       <h2 class="section-title">PRÓXIMOS EVENTOS</h2>
-      <p *ngIf="proximos.length === 0" class="vazio">Nenhum evento marcado.</p>
+      <p *ngIf="proximosFiltrados.length === 0" class="vazio">{{ temFiltro ? 'Nada encontrado com esse período.' : 'Nenhum evento marcado.' }}</p>
       <section class="eventos-list">
-        <ng-container *ngFor="let card of proximos">
+        <ng-container *ngFor="let card of proximosFiltrados">
           <ng-container *ngTemplateOutlet="cardEvento; context: { $implicit: card }"></ng-container>
         </ng-container>
       </section>
 
       <h2 class="section-title segunda">EVENTOS REALIZADOS, DO MAIS RECENTE AO MAIS ANTIGO</h2>
-      <p *ngIf="realizados.length === 0" class="vazio">Nenhum evento no arquivo.</p>
+      <p *ngIf="realizadosFiltrados.length === 0" class="vazio">{{ temFiltro ? 'Nada encontrado com esse período.' : 'Nenhum evento no arquivo.' }}</p>
       <section class="eventos-list">
-        <ng-container *ngFor="let card of realizados">
+        <ng-container *ngFor="let card of realizadosFiltrados">
           <ng-container *ngTemplateOutlet="cardEvento; context: { $implicit: card }"></ng-container>
         </ng-container>
       </section>

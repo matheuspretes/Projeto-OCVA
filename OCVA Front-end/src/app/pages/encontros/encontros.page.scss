@@ -236,3 +236,57 @@
     font-weight: 600;
   }
 }
+
+/* Filtros */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--cinza-texto);
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  select,
+  input {
+    min-width: 170px;
+    min-height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    background: var(--fundo-card);
+    color: #ffffff;
+    font-size: 0.85rem;
+    color-scheme: dark;
+  }
+}
+
+.limpar {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dourado);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .filtro {
+    flex: 1 1 140px;
+
+    select,
+    input {
+      min-width: 0;
+      width: 100%;
+    }
+  }
+}
