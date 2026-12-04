@@ -126,7 +126,9 @@ export class MarcarEventoPage implements OnInit {
     this.isSaving = true;
     requisicao.pipe(timeout(30000), finalize(() => this.isSaving = false)).subscribe({
       next: async () => {
-        await this.mostrarToast(this.modoEdicao ? 'Evento atualizado.' : 'Evento marcado!', 'success');
+        await this.mostrarToast(this.modoEdicao
+          ? 'Evento atualizado.'
+          : 'Evento marcado! Os ensaios e a passagem de som foram marcados automaticamente.', 'success');
         this.router.navigate(['/inicio']);
       },
       error: (erro) => {
@@ -144,7 +146,7 @@ export class MarcarEventoPage implements OnInit {
     }
     const alert = await this.alertController.create({
       header: 'Desmarcar evento',
-      message: 'Tem certeza que deseja desmarcar este evento?',
+      message: 'Tem certeza que deseja desmarcar este evento? Os ensaios dele que ainda não aconteceram também serão desmarcados.',
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
         {
