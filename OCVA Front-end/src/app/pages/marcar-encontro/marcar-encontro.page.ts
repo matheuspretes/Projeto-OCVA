@@ -66,6 +66,10 @@ export class MarcarEncontroPage implements OnInit {
 
     this.carregarTipos();
     this.agendaOpcoes.maestros().subscribe((maestros) => this.maestros = maestros);
+    // Quando um maestro está marcando, ele já vem selecionado como responsável
+    if (usuario?.tipo === 'maestro' && usuario.id) {
+      this.formGroup.patchValue({ maestroId: usuario.id });
+    }
     this.agendaOpcoes.eventos().subscribe((eventos) => this.eventos = eventos);
 
     // O evento só é obrigatório (e só aparece) quando o tipo é "Ensaio"
