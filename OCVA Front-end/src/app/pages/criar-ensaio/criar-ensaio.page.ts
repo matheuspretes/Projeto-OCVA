@@ -102,6 +102,10 @@ export class CriarEnsaioPage implements OnInit {
       this.musicos = usuarios.filter((usuario) => usuario.tipo === 'musico' && usuario.ativo !== false);
     });
     this.agendaOpcoes.maestros().subscribe((maestros) => this.maestros = maestros);
+    // Quando um maestro está marcando, ele já vem selecionado como responsável
+    if (usuarioAutenticado?.tipo === 'maestro' && usuarioAutenticado.id) {
+      this.formGroup.patchValue({ maestroId: usuarioAutenticado.id });
+    }
     this.agendaOpcoes.eventos().subscribe((eventos) => this.eventos = eventos);
 
     this.route.queryParamMap.subscribe((params) => {

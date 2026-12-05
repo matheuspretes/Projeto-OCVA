@@ -63,6 +63,10 @@ export class MarcarEventoPage implements OnInit {
     }
 
     this.agendaOpcoes.maestros().subscribe((maestros) => this.maestros = maestros);
+    // Quando um maestro está marcando, ele já vem selecionado como responsável
+    if (usuario?.tipo === 'maestro' && usuario.id) {
+      this.formGroup.patchValue({ maestroId: usuario.id });
+    }
 
     const idParam = this.route.snapshot.queryParamMap.get('id');
     const id = Number(idParam);
