@@ -11,6 +11,7 @@ import {
 } from 'ionicons/icons';
 import { Observable, forkJoin } from 'rxjs';
 
+import { BotoesAgendaComponent } from 'src/app/components/botoes-agenda/botoes-agenda.component';
 import { AppLayoutComponent } from 'src/app/components/app-layout/app-layout.component';
 import { Encontro } from 'src/app/models/encontro';
 import { Ensaio } from 'src/app/models/ensaio';
@@ -39,13 +40,14 @@ interface ItemEncontro {
   templateUrl: './encontros.page.html',
   styleUrls: ['./encontros.page.scss'],
   standalone: true,
-  imports: [AppLayoutComponent, CommonModule, FormsModule, IonButton, IonIcon, IonSpinner]
+  imports: [AppLayoutComponent, BotoesAgendaComponent, CommonModule, FormsModule, IonButton, IonIcon, IonSpinner]
 })
 export class EncontrosPage implements OnInit {
   naoPassaram: ItemEncontro[] = [];
   jaPassaram: ItemEncontro[] = [];
   carregando = true;
   usuario: any = null;
+  readonly agora = Date.now();
 
   // A mesma página mostra a aba "Ensaios" ou a aba "Encontros" (outros tipos, ex.: reuniões)
   modo: 'ensaios' | 'encontros' = 'encontros';

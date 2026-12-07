@@ -1,0 +1,71 @@
+<app-layout titulo="Mural de avisos" icone="megaphone-outline" secao="/mural">
+  <ion-button acoes *ngIf="podePublicar() && !mostrarFormulario" class="topbar-button" (click)="novoAviso()">
+    <ion-icon slot="start" name="megaphone-outline"></ion-icon>
+    Novo aviso
+  </ion-button>
+
+  <main class="mural-body">
+    <!-- Formulário: só diretoria e maestros -->
+    <section class="formulario" *ngIf="podePublicar() && mostrarFormulario">
+      <h2>{{ editandoId ? 'Editar aviso' : 'Novo aviso' }}</h2>
+
+      <label class="campo">
+        <span>Título</span>
+        <input type="text" [(ngModel)]="titulo" maxlength="120" placeholder="Ex.: Ensaio de amanhã com roupa preta">
+      </label>
+
+      <label class="campo">
+        <span>Texto</span>
+        <textarea rows="5" [(ngModel)]="texto" maxlength="2000" placeholder="Escreva o recado para os músicos."></textarea>
+      </label>
+
+      <div class="linha">
+        <label class="marcar">
+          <input type="checkbox" [(ngModel)]="fixado">
+          <span>Fixar no topo (aparece também no Início)</span>
+        </label>
+        <label class="campo data">
+          <span>Sai do mural depois de (opcional)</span>
+          <input type="date" [(ngModel)]="dataExpiracao" [min]="hoje">
+        </label>
+      </div>
+
+      <div class="acoes">
+        <button type="button" class="botao secundario" (click)="cancelar()" [disabled]="salvando">Cancelar</button>
+        <button type="button" class="botao" (click)="salvar()" [disabled]="salvando">
+          {{ salvando ? 'Salvando...' : (editandoId ? 'Salvar alterações' : 'Publicar aviso') }}
+        </button>
+      </div>
+      <p class="dica" *ngIf="!editandoId">Ao publicar, todos recebem uma notificação.</p>
+    </section>
+
+    <div *ngIf="carregando" class="estado"><ion-spinner name="crescent"></ion-spinner></div>
+
+    <div *ngIf="!carregando && avisos.length === 0" class="estado">
+      <ion-icon name="megaphone-outline"></ion-icon>
+      <p>Nenhum aviso no mural.</p>
+    </div>
+
+    <!-- Avisos -->
+    <article class="aviso" *ngFor="let aviso of avisos" [class.fixado]="aviso.fixado">
+      <header>
+        <span class="selo-fixado" *ngIf="aviso.fixado"><ion-icon name="pin"></ion-icon> FIXADO</span>
+        <h3>{{ aviso.titulo }}</h3>
+        <p class="meta">
+          {{ aviso.autor?.nome || 'Diretoria' }} · {{ formatarPublicacao(aviso.dataPublicacao) }}
+          <span *ngIf="aviso.dataExpiracao"><ion-icon name="time-outline"></ion-icon> até {{ formatarDia(aviso.dataExpiracao) }}</span>
+        </p>
+      </header>
+      <p class="texto">{{ aviso.texto }}</p>
+
+      <div class="aviso-acoes" *ngIf="podePublicar()">
+        <ion-button fill="clear" size="small" (click)="editar(aviso)" title="Editar">
+          <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+        </ion-button>
+        <ion-button fill="clear" size="small" color="danger" (click)="excluir(aviso)" title="Apagar">
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </article>
+  </main>
+</app-layout>

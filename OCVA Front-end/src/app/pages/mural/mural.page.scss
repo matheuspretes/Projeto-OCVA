@@ -1,0 +1,41 @@
+$card: #17181c;
+$border: #292b30;
+$gold: #d8ad3f;
+$muted: #8290a5;
+$white: #f1f1f2;
+
+:host { color: $white; }
+
+.mural-body { max-width: 860px; margin: 0 auto; padding: 32px 24px 64px; }
+.estado { display: grid; place-items: center; gap: 8px; min-height: 200px; color: $muted; }
+.estado ion-icon { color: $gold; font-size: 40px; }
+
+/* Formulário */
+.formulario { margin-bottom: 28px; padding: 22px; background: $card; border: 1px solid #514622; border-radius: 16px; }
+.formulario h2 { margin: 0 0 16px; color: $gold; font-size: 1.1rem; }
+.campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; color: #c8ccd4; font-size: .82rem; font-weight: 600; }
+.campo input, .campo textarea { padding: 10px 12px; border: 1px solid $border; border-radius: 8px; background: #111215; color: $white; font: inherit; font-weight: 400; font-size: .92rem; color-scheme: dark; }
+.campo textarea { resize: vertical; }
+.linha { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.marcar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; color: #c8ccd4; font-size: .88rem; cursor: pointer; }
+.campo.data { min-width: 220px; }
+.acoes { display: flex; justify-content: flex-end; gap: 8px; }
+.botao { padding: 9px 16px; border: none; border-radius: 8px; background: $gold; color: #181818; font-weight: 700; cursor: pointer; }
+.botao.secundario { border: 1px solid $border; background: transparent; color: $white; }
+.botao:disabled { opacity: .6; cursor: default; }
+.dica { margin: 10px 0 0; color: $muted; font-size: .8rem; text-align: right; }
+
+/* Avisos */
+.aviso { position: relative; margin-bottom: 14px; padding: 18px 20px; background: $card; border: 1px solid $border; border-radius: 14px; }
+.aviso.fixado { border-color: #514622; background: linear-gradient(135deg, #221f17, $card 60%); }
+.selo-fixado { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 6px; color: $gold; font-size: .7rem; font-weight: 700; letter-spacing: 1px; }
+.aviso h3 { margin: 0 0 4px; padding-right: 80px; color: $white; font-size: 1.1rem; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; color: $muted; font-size: .8rem; }
+.meta span { display: inline-flex; align-items: center; gap: 4px; }
+.texto { margin: 12px 0 0; color: #d6d9df; line-height: 1.5; white-space: pre-line; }
+.aviso-acoes { position: absolute; top: 10px; right: 10px; display: flex; }
+
+@media (max-width: 600px) {
+  .mural-body { padding: 24px 14px 44px; }
+  .campo.data { min-width: 0; width: 100%; }
+}

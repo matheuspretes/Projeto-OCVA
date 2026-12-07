@@ -10,6 +10,7 @@ import {
   musicalNote, peopleOutline, personOutline, starOutline, timeOutline
 } from 'ionicons/icons';
 import { Observable, of, switchMap } from 'rxjs';
+import { BotoesAgendaComponent } from 'src/app/components/botoes-agenda/botoes-agenda.component';
 import { AppLayoutComponent } from 'src/app/components/app-layout/app-layout.component';
 import { Ensaio, EnsaioRequest } from 'src/app/models/ensaio';
 import { EnsaiosService } from '../../services/ensaios-service';
@@ -22,10 +23,15 @@ type Situacao = 'presente' | 'falta' | null;
   templateUrl: './ensaio-detalhe.page.html',
   styleUrls: ['./ensaio-detalhe.page.scss'],
   standalone: true,
-  imports: [AppLayoutComponent, CommonModule, ReactiveFormsModule, RouterLink, IonIcon, IonSpinner]
+  imports: [AppLayoutComponent, BotoesAgendaComponent, CommonModule, ReactiveFormsModule, RouterLink, IonIcon, IonSpinner]
 })
 export class EnsaioDetalhePage implements OnInit {
   ensaio: Ensaio | null = null;
+
+  // Botões de agenda só aparecem se ainda vai acontecer
+  get aindaVaiAcontecer(): boolean {
+    return !!this.ensaio?.data && new Date(this.ensaio.data) > new Date();
+  }
   carregando = true;
   usuarioAutenticado: any = null;
   marcacoesEmAndamento = new Set<number>();

@@ -6,8 +6,9 @@ import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { addIcons } from 'ionicons';
 import {
   addCircleOutline, barChartOutline, calendarOutline, documentTextOutline, gridOutline,
-  locationOutline, musicalNoteOutline, musicalNotesOutline, peopleOutline, personOutline, timeOutline
+  locationOutline, megaphoneOutline, musicalNoteOutline, musicalNotesOutline, peopleOutline, personOutline, timeOutline
 } from 'ionicons/icons';
+import { BotoesAgendaComponent } from 'src/app/components/botoes-agenda/botoes-agenda.component';
 import { AppLayoutComponent } from 'src/app/components/app-layout/app-layout.component';
 import { TipoUsuario } from 'src/app/constantes/tipo-usuario';
 import { Encontro } from 'src/app/models/encontro';
@@ -18,6 +19,8 @@ import { EncontrosService } from 'src/app/services/encontros-service';
 import { EnsaiosService } from 'src/app/services/ensaios-service';
 import { EventosMarcadosService } from 'src/app/services/eventos-marcados-service';
 import { EventosService } from 'src/app/services/eventos-service';
+import { AvisosService } from 'src/app/services/avisos-service';
+import { Aviso } from 'src/app/models/aviso';
 import { UsuarioService } from 'src/app/services/usuario-service';
 
 /**
@@ -47,7 +50,7 @@ type Enquete = 'ensaio' | 'evento';
   templateUrl: './inicio.page.html',
   styleUrls: ['./inicio.page.scss'],
   standalone: true,
-  imports: [AppLayoutComponent, CommonModule, RouterLink, IonIcon, IonGrid, IonRow, IonCol]
+  imports: [AppLayoutComponent, BotoesAgendaComponent, CommonModule, RouterLink, IonIcon, IonGrid, IonRow, IonCol]
 })
 export class InicioPage implements OnInit {
   tipoUsuario: TipoUsuario | null = null;
@@ -56,6 +59,7 @@ export class InicioPage implements OnInit {
 
   proximo: Compromisso | null = null;        // próximo ensaio ou encontro
   proximoEvento: Compromisso | null = null;  // próximo evento
+  avisoFixado: Aviso | null = null;          // aviso fixado mais recente do mural
 
   minhaResposta: Record<string, boolean | null> = { ensaio: null, evento: null };
   salvando: Record<string, boolean> = { ensaio: false, evento: false };
@@ -65,11 +69,12 @@ export class InicioPage implements OnInit {
     private encontrosService: EncontrosService,
     private ensaiosService: EnsaiosService,
     private eventosMarcadosService: EventosMarcadosService,
-    private eventosService: EventosService
+    private eventosService: EventosService,
+    private avisosService: AvisosService
   ) {
     addIcons({
       addCircleOutline, barChartOutline, calendarOutline, documentTextOutline, gridOutline,
-      locationOutline, musicalNoteOutline, musicalNotesOutline, peopleOutline, personOutline, timeOutline
+      locationOutline, megaphoneOutline, musicalNoteOutline, musicalNotesOutline, peopleOutline, personOutline, timeOutline
     });
   }
 
@@ -102,8 +107,11 @@ export class InicioPage implements OnInit {
       encontro: comFallback<Encontro | null>(this.encontrosService.proximo(), 'o próximo encontro', null),
       ensaios: comFallback<Ensaio[]>(this.ensaiosService.listar(), 'os ensaios', []),
       eventoMarcado: comFallback<EventoMarcado | null>(this.eventosMarcadosService.proximo(), 'o próximo evento', null),
-      eventos: comFallback<Evento[]>(this.eventosService.listar(), 'os eventos', [])
-    }).subscribe(({ encontro, ensaios, eventoMarcado, eventos }) => {
+      eventos: comFallback<Evento[]>(this.eventosService.listar(), 'os eventos', []),
+      avisos: comFallback<Aviso[]>(this.avisosService.listar(), 'os avisos', [])
+    }).subscribe(({ encontro, ensaios, eventoMarcado, eventos, avisos }) => {
+      // A API já devolve os fixados primeiro, do mais novo para o mais antigo
+      this.avisoFixado = avisos.find((aviso) => aviso.fixado) || null;
       this.proximo = this.maisProximo([
         ...(encontro ? [this.deEncontro(encontro)] : []),
         ...this.futurosVisiveis(ensaios, usuario).map((ensaio) => this.deEnsaio(ensaio))

@@ -87,6 +87,9 @@
         <span class="desc-texto">{{ item.descricao || 'Sem descrição' }}</span>
       </div>
 
+      <app-botoes-agenda *ngIf="item.data.getTime() > agora" [titulo]="item.titulo" [inicio]="item.data"
+        [descricao]="item.descricao"></app-botoes-agenda>
+
       <div class="card-divider"></div>
 
       <div class="musicos-section">

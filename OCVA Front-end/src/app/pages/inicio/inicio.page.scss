@@ -274,3 +274,31 @@ $text-muted: #8b8f97;
 .poll-card + .poll-card {
   margin-top: 16px;
 }
+
+/* Aviso fixado do mural */
+.aviso-card {
+  display: block;
+  margin: 0 5px 16px;
+  text-decoration: none;
+  color: inherit;
+  border-color: #514622;
+  background: linear-gradient(135deg, #221f17, #17181c 60%);
+}
+
+.aviso-titulo {
+  margin: 10px 0 6px;
+  color: #f1f1f2;
+  font-size: 1.1rem;
+}
+
+.aviso-texto {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: #c8ccd4;
+  font-size: .9rem;
+  line-height: 1.45;
+  white-space: pre-line;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}

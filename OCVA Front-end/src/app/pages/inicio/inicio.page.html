@@ -3,6 +3,17 @@
     <main class="dashboard-body">
       <h3 class="section-title">VISÃO GERAL</h3>
 
+      <!-- Aviso fixado do mural -->
+      <a *ngIf="avisoFixado" class="info-card aviso-card" routerLink="/mural">
+        <div class="card-header-badge">
+          <ion-icon name="megaphone-outline"></ion-icon>
+          <span>AVISO</span>
+          <span class="badge-action">Ver mural</span>
+        </div>
+        <h4 class="aviso-titulo">{{ avisoFixado.titulo }}</h4>
+        <p class="aviso-texto">{{ avisoFixado.texto }}</p>
+      </a>
+
       <!-- Grid com os dois cards principais -->
       <ion-grid class="cards-grid">
         <ion-row>
@@ -61,6 +72,8 @@
             <ion-icon name="document-text-outline"></ion-icon> {{ c.descricao || 'Sem descrição cadastrada' }}
           </span>
         </div>
+        <app-botoes-agenda *ngIf="c" [titulo]="c.titulo" [inicio]="c.data + 'T' + c.hora"
+          [local]="c.local" [descricao]="c.descricao"></app-botoes-agenda>
       </div>
     </ng-template>
 
