@@ -269,3 +269,28 @@
   font-weight: 600;
   letter-spacing: 0.05em;
 }
+/* Notificações */
+.notificacao-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 12px;
+  color: #c8ccd4;
+  font-size: .9rem;
+  line-height: 1.4;
+}
+
+.notificacao-status ion-icon {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  font-size: 1.2rem;
+}
+
+.notificacao-status.ativas ion-icon { color: #4cc38a; }
+.notificacao-status.bloqueadas ion-icon { color: #e5675d; }
+
+.notificacao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

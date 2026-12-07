@@ -10,11 +10,12 @@ import {
 import { UsuarioService } from 'src/app/services/usuario-service';
 import { CodigoAcessoService } from 'src/app/services/codigo-acesso-service';
 import { Usuario } from 'src/app/models/usuario';
+import { NotificacoesService } from 'src/app/services/notificacoes-service';
 import { INSTRUMENTOS } from 'src/app/constantes/instrumentos';
 import { ToastController, NavController, AlertController, LoadingController } from '@ionic/angular';
 import { Subscription } from 'rxjs';
 import { addIcons } from 'ionicons';
-import { checkmarkCircleOutline, closeCircleOutline } from 'ionicons/icons';
+import { checkmarkCircleOutline, closeCircleOutline, notifications, notificationsOffOutline } from 'ionicons/icons';
 import { AppLayoutComponent } from 'src/app/components/app-layout/app-layout.component';
 
 
@@ -44,9 +45,10 @@ export class DadosPage implements OnInit {
     private navController: NavController,
     private formBuilder: FormBuilder,
     private alertController: AlertController,
-    private loadingController: LoadingController
+    private loadingController: LoadingController,
+    private notificacoes: NotificacoesService
   ) {
-    addIcons({ checkmarkCircleOutline, closeCircleOutline });
+    addIcons({ checkmarkCircleOutline, closeCircleOutline, notifications, notificationsOffOutline });
 
     this.formGroup = this.formBuilder.group({
       'nome': ['', Validators.compose([Validators.required])],
@@ -286,7 +288,64 @@ export class DadosPage implements OnInit {
     await alert.present();
   }
 
+  // ---------- Notificações ----------
+
+  salvandoNotificacao = false;
+
+  // ativas, desligadas (dá para ativar), bloqueadas (só nas configurações do navegador) ou nao-suportadas
+  get estadoNotificacao(): string {
+    const permissao = this.notificacoes.permissao();
+    if (permissao === 'nao-suportado') return 'nao-suportadas';
+    if (permissao === 'denied') return 'bloqueadas';
+    return this.notificacoes.estaAtivo(this.usuario?.id) ? 'ativas' : 'desligadas';
+  }
+
+  get textoNotificacao(): string {
+    switch (this.estadoNotificacao) {
+      case 'ativas': return 'Ativas neste aparelho. Você recebe avisos de ensaios, encontros e eventos.';
+      case 'bloqueadas': return 'Bloqueadas neste navegador. Para receber, libere as notificações nas configurações do site (ícone ao lado do endereço) e recarregue a página.';
+      case 'nao-suportadas': return 'Este navegador não aceita notificações.';
+      default: return 'Desligadas neste aparelho.';
+    }
+  }
+
+  async ativarNotificacoes() {
+    if (!this.usuario?.id) return;
+    this.salvandoNotificacao = true;
+    try {
+      await this.notificacoes.ativar(this.usuario.id);
+      await this.notificacoes.enviarTeste(this.usuario.id);
+      await this.exibirMensagem('Notificações ativadas! Você deve receber uma notificação de teste.');
+    } catch (erro: any) {
+      await this.exibirMensagem(erro?.message || 'Não foi possível ativar as notificações.');
+    } finally {
+      this.salvandoNotificacao = false;
+    }
+  }
+
+  async desativarNotificacoes() {
+    this.salvandoNotificacao = true;
+    await this.notificacoes.desativar(true);
+    this.salvandoNotificacao = false;
+    await this.exibirMensagem('Notificações desativadas neste aparelho.');
+  }
+
+  async testarNotificacao() {
+    if (!this.usuario?.id) return;
+    this.salvandoNotificacao = true;
+    try {
+      const resultado = await this.notificacoes.enviarTeste(this.usuario.id);
+      await this.exibirMensagem(resultado.enviados ? 'Notificação de teste enviada.' : 'Nenhuma notificação foi enviada.');
+    } catch {
+      await this.exibirMensagem('Não foi possível enviar o teste.');
+    } finally {
+      this.salvandoNotificacao = false;
+    }
+  }
+
   async sairDaConta() {
+    // Este aparelho deixa de receber as notificações de quem saiu
+    await this.notificacoes.desativar();
     this.usuarioService.encerrarAutenticacao();
     await this.exibirMensagem('Sessão encerrada com sucesso!');
     this.navController.navigateRoot('/login');

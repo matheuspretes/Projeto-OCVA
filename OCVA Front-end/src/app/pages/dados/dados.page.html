@@ -135,6 +135,31 @@
         </ion-card-content>
       </ion-card>
 
+      <ion-card class="dados-card">
+        <ion-card-header>
+          <ion-card-title>NOTIFICAÇÕES</ion-card-title>
+        </ion-card-header>
+
+        <ion-card-content>
+          <p class="notificacao-status" [ngClass]="estadoNotificacao">
+            <ion-icon [name]="estadoNotificacao === 'ativas' ? 'notifications' : 'notifications-off-outline'"></ion-icon>
+            {{ textoNotificacao }}
+          </p>
+
+          <div class="notificacao-acoes">
+            <ion-button *ngIf="estadoNotificacao === 'ativas'" type="button" fill="outline" (click)="testarNotificacao()" [disabled]="salvandoNotificacao">
+              Enviar teste
+            </ion-button>
+            <ion-button *ngIf="estadoNotificacao === 'ativas'" type="button" fill="clear" color="medium" (click)="desativarNotificacoes()" [disabled]="salvandoNotificacao">
+              Desativar neste aparelho
+            </ion-button>
+            <ion-button *ngIf="estadoNotificacao === 'desligadas'" type="button" (click)="ativarNotificacoes()" [disabled]="salvandoNotificacao">
+              Ativar notificações
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
       <ion-card class="actions-card">
         <ion-card-content>
           

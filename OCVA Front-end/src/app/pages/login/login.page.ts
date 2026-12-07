@@ -5,6 +5,7 @@ import { Router, RouterModule } from '@angular/router';
 import { IonButton, IonContent, IonHeader, IonIcon, IonSpinner, IonText, IonToggle, IonToolbar } from '@ionic/angular/standalone';
 import { ToastController } from '@ionic/angular';
 import { UsuarioService } from 'src/app/services/usuario-service';
+import { NotificacoesService } from 'src/app/services/notificacoes-service';
 
 @Component({
   selector: 'app-login',
@@ -26,6 +27,7 @@ export class LoginPage implements OnInit {
     private router: Router,
     private toastController: ToastController,
     private usuarioService: UsuarioService,
+    private notificacoes: NotificacoesService,
   ) {
     this.formGroup = this.formBuilder.group({
       login: ['', Validators.required],
@@ -54,6 +56,8 @@ export class LoginPage implements OnInit {
     this.usuarioService.autenticar(login, senha).subscribe({
       next: async (usuario) => {
         this.usuarioService.registrarAutenticacao(usuario);
+        // Já pede a permissão de notificações (só na primeira vez) e cadastra o aparelho
+        this.notificacoes.ativarAutomaticamente(usuario.id);
         await this.router.navigate(['/inicio']);
         this.carregando = false;
       },

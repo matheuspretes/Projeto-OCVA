@@ -51,10 +51,6 @@
               <ion-label>{{ item.rotulo }}</ion-label>
             </ion-item>
           </ng-template>
-          <ion-item button class="notificacoes" *ngIf="notificacoesSuportadas" (click)="gerenciarNotificacoes()">
-            <ion-icon slot="start" [name]="notificacoesAtivas ? 'notifications' : 'notifications-outline'"></ion-icon>
-            <ion-label>{{ ativandoNotificacoes ? 'Ativando...' : (notificacoesAtivas ? 'Notificações ativas' : 'Ativar notificações') }}</ion-label>
-          </ion-item>
           <ion-item button class="sair" (click)="sair()">
             <ion-icon slot="start" name="log-out-outline"></ion-icon>
             <ion-label>Sair</ion-label>

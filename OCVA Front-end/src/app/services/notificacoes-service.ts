@@ -7,10 +7,15 @@ import { Messaging, deleteToken, getMessaging, getToken, isSupported, onMessage 
 import { environment } from 'src/environments/environment';
 
 const CHAVE_TOKEN = 'tokenNotificacao';
+const CHAVE_USUARIO = 'tokenNotificacaoUsuario';   // de quem é o token salvo neste navegador
+const CHAVE_PERGUNTADO = 'notificacaoPerguntada';  // o site já pediu permissão uma vez
+const CHAVE_DESLIGADO = 'notificacaoDesligada';    // a pessoa desativou em Meus Dados
 
 /**
  * Notificações push com o Firebase Cloud Messaging.
- * - ativar(): pede permissão ao navegador, gera o token do aparelho e manda para a API;
+ * - ativarAutomaticamente(): chamado no login e ao abrir o site; pede permissão uma única vez
+ *   e, com a permissão dada, mantém o aparelho cadastrado sem a pessoa fazer nada;
+ * - ativar(): ativa pelo botão em Meus Dados (pede permissão de novo, se preciso);
  * - desativar(): tira o aparelho da API (ao desativar ou sair da conta);
  * - com o site aberto, as notificações aparecem como aviso (toast) na tela.
  */
@@ -31,12 +36,52 @@ export class NotificacoesService {
     }
   }
 
-  // true quando este aparelho já está cadastrado para receber notificações
-  estaAtivo(): boolean {
-    return !!localStorage.getItem(CHAVE_TOKEN) && 'Notification' in window && Notification.permission === 'granted';
+  // true quando este aparelho já está cadastrado para receber as notificações deste usuário
+  estaAtivo(usuarioId?: number): boolean {
+    const doUsuario = usuarioId === undefined || localStorage.getItem(CHAVE_USUARIO) === String(usuarioId);
+    return !!localStorage.getItem(CHAVE_TOKEN) && doUsuario && this.permissao() === 'granted';
+  }
+
+  // 'granted' (permitido), 'denied' (bloqueado), 'default' (ainda não respondeu) ou 'nao-suportado'
+  permissao(): string {
+    return 'Notification' in window ? Notification.permission : 'nao-suportado';
+  }
+
+  /**
+   * Ativa sem a pessoa precisar procurar um botão:
+   * - permissão já dada: cadastra o aparelho em silêncio (se ainda não estiver cadastrado);
+   * - ainda não respondeu: o navegador pergunta "Permitir notificações?" (só na primeira vez);
+   * - bloqueou: não insiste (o navegador também não deixaria).
+   */
+  async ativarAutomaticamente(usuarioId: number): Promise<void> {
+    try {
+      if (!usuarioId || this.estaAtivo(usuarioId) || this.desligadoPelaPessoa() || !await this.suportado()) {
+        this.ouvirComSiteAberto();
+        return;
+      }
+      const permissao = this.permissao();
+      if (permissao === 'denied') {
+        return;
+      }
+      if (permissao === 'default') {
+        if (localStorage.getItem(CHAVE_PERGUNTADO)) {
+          return;
+        }
+        localStorage.setItem(CHAVE_PERGUNTADO, 'sim');
+      }
+      await this.ativarAparelho(usuarioId);
+    } catch (erro) {
+      console.warn('Notificações não ativadas automaticamente.', erro);
+    }
+  }
+
+  // true quando a pessoa desativou as notificações em Meus Dados (a ativação automática respeita)
+  desligadoPelaPessoa(): boolean {
+    return localStorage.getItem(CHAVE_DESLIGADO) === 'sim';
   }
 
   async ativar(usuarioId: number): Promise<void> {
+    localStorage.removeItem(CHAVE_DESLIGADO);
     try {
       await this.ativarAparelho(usuarioId);
     } catch (erro: any) {
@@ -76,12 +121,22 @@ export class NotificacoesService {
 
     await firstValueFrom(this.http.post(`${this.API_URL}/dispositivos`, { musicoId: usuarioId, token }));
     localStorage.setItem(CHAVE_TOKEN, token);
+    localStorage.setItem(CHAVE_USUARIO, String(usuarioId));
     this.ouvirComSiteAberto();
   }
 
-  async desativar(): Promise<void> {
+  /**
+   * Tira o aparelho da API.
+   * pelaPessoa = true: desativado em Meus Dados (fica desligado até ativar de novo);
+   * pelaPessoa = false: ao sair da conta (o próximo login ativa de novo automaticamente).
+   */
+  async desativar(pelaPessoa = false): Promise<void> {
+    if (pelaPessoa) {
+      localStorage.setItem(CHAVE_DESLIGADO, 'sim');
+    }
     const token = localStorage.getItem(CHAVE_TOKEN);
     localStorage.removeItem(CHAVE_TOKEN);
+    localStorage.removeItem(CHAVE_USUARIO);
     if (!token) {
       return;
     }

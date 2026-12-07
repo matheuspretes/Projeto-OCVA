@@ -1,11 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnInit } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { AlertController, IonContent, IonIcon, IonItem, IonLabel, IonList, IonMenu, IonMenuButton, IonSplitPane, MenuController, ToastController } from '@ionic/angular/standalone';
+import { IonContent, IonIcon, IonItem, IonLabel, IonList, IonMenu, IonMenuButton, IonSplitPane, MenuController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
   addCircleOutline, archiveOutline, arrowBackOutline, bookOutline, calendarOutline, chevronDownOutline, createOutline, documentTextOutline,
-  homeOutline, keyOutline, logOutOutline, notifications, notificationsOutline, musicalNoteOutline, musicalNotesOutline, peopleOutline, personOutline, statsChartOutline
+  homeOutline, keyOutline, logOutOutline, musicalNoteOutline, musicalNotesOutline, peopleOutline, personOutline, statsChartOutline
 } from 'ionicons/icons';
 import { UsuarioService } from 'src/app/services/usuario-service';
 import { NotificacoesService } from 'src/app/services/notificacoes-service';
@@ -73,22 +73,15 @@ export class AppLayoutComponent implements OnInit {
 
   arquivoAberto = false;
 
-  // Notificações push deste aparelho
-  notificacoesSuportadas = false;
-  notificacoesAtivas = false;
-  ativandoNotificacoes = false;
-
   constructor(
     private usuarioService: UsuarioService,
     private router: Router,
     private menuController: MenuController,
-    private notificacoes: NotificacoesService,
-    private alertController: AlertController,
-    private toastController: ToastController
+    private notificacoes: NotificacoesService
   ) {
     addIcons({
       addCircleOutline, archiveOutline, arrowBackOutline, bookOutline, calendarOutline, chevronDownOutline, createOutline, documentTextOutline,
-      homeOutline, keyOutline, logOutOutline, notifications, notificationsOutline, musicalNoteOutline, musicalNotesOutline, peopleOutline, personOutline, statsChartOutline
+      homeOutline, keyOutline, logOutOutline, musicalNoteOutline, musicalNotesOutline, peopleOutline, personOutline, statsChartOutline
     });
   }
 
@@ -120,68 +113,14 @@ export class AppLayoutComponent implements OnInit {
     this.arquivoAberto = !this.arquivoAberto;
   }
 
-  async ngOnInit() {
+  ngOnInit() {
     this.arquivoAberto = this.emArquivo;
-    this.notificacoesSuportadas = await this.notificacoes.suportado();
-    this.notificacoesAtivas = this.notificacoes.estaAtivo();
-    this.notificacoes.ouvirComSiteAberto();
-  }
 
-  // Item "Notificações" do menu: ativa ou mostra as opções (testar / desativar)
-  async gerenciarNotificacoes() {
+    // Notificações: ativa sozinho (pede permissão só na primeira vez) e mostra as que chegarem com o site aberto
     const usuario = this.usuarioService.buscarAutenticacao();
-    if (!usuario?.id || this.ativandoNotificacoes) {
-      return;
+    if (usuario?.id) {
+      this.notificacoes.ativarAutomaticamente(usuario.id);
     }
-
-    if (!this.notificacoesAtivas) {
-      this.ativandoNotificacoes = true;
-      try {
-        await this.notificacoes.ativar(usuario.id);
-        this.notificacoesAtivas = true;
-        const resultado = await this.notificacoes.enviarTeste(usuario.id);
-        await this.aviso(resultado.ativo
-          ? 'Notificações ativadas! Você deve receber uma notificação de teste.'
-          : 'Aparelho cadastrado, mas o servidor ainda não está com o Firebase configurado.', 'success');
-      } catch (erro: any) {
-        await this.aviso(erro?.message || 'Não foi possível ativar as notificações.', 'danger');
-      } finally {
-        this.ativandoNotificacoes = false;
-      }
-      return;
-    }
-
-    const alert = await this.alertController.create({
-      header: 'Notificações',
-      message: 'As notificações estão ativas neste aparelho.',
-      buttons: [
-        {
-          text: 'Enviar teste',
-          handler: () => {
-            this.notificacoes.enviarTeste(usuario.id)
-              .then((r) => this.aviso(r.enviados ? 'Notificação de teste enviada.' : 'Nenhuma notificação foi enviada.', 'medium'))
-              .catch(() => this.aviso('Não foi possível enviar o teste.', 'danger'));
-          }
-        },
-        {
-          text: 'Desativar',
-          role: 'destructive',
-          handler: () => {
-            this.notificacoes.desativar().then(() => {
-              this.notificacoesAtivas = false;
-              this.aviso('Notificações desativadas neste aparelho.', 'medium');
-            });
-          }
-        },
-        { text: 'Fechar', role: 'cancel' }
-      ]
-    });
-    await alert.present();
-  }
-
-  private async aviso(message: string, color: string) {
-    const toast = await this.toastController.create({ message, duration: 3500, color });
-    await toast.present();
   }
 
   async sair() {
