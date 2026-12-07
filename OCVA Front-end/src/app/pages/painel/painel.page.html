@@ -1,0 +1,77 @@
+<app-layout titulo="Painel da diretoria" icone="stats-chart-outline" secao="/painel">
+  <ion-button acoes *ngIf="podeAcessar && !carregando" class="topbar-button" (click)="imprimir()">
+    <ion-icon slot="start" name="print-outline"></ion-icon>
+    Imprimir / salvar PDF
+  </ion-button>
+
+  <main class="painel-body">
+    <div *ngIf="carregando" class="estado"><ion-spinner name="crescent"></ion-spinner></div>
+
+    <div *ngIf="!carregando && !podeAcessar" class="estado">
+      <p>Esta área está disponível apenas para maestro e diretoria.</p>
+    </div>
+
+    <ng-container *ngIf="!carregando && podeAcessar">
+      <!-- Filtro de evento -->
+      <div class="filtros">
+        <label class="filtro">
+          <span>Evento</span>
+          <select [(ngModel)]="eventoEscolhido" (ngModelChange)="atualizarTabela()">
+            <option value="todos">Todos os eventos</option>
+            <option *ngFor="let opcao of opcoesDeEvento" [value]="opcao.chave">{{ opcao.titulo }}</option>
+          </select>
+        </label>
+        <p class="legenda">
+          <span class="bom">● {{ limiteBom }}% ou mais</span>
+          <span class="medio">● {{ limiteBaixo }}% a {{ limiteBom - 1 }}%</span>
+          <span class="baixo">● abaixo de {{ limiteBaixo }}%</span>
+        </p>
+      </div>
+
+      <!-- Frequência -->
+      <h2 class="secao-titulo">FREQUÊNCIA DOS MÚSICOS · {{ totalEnsaiosDoEvento }} ENSAIO(S) REALIZADO(S) NO EVENTO</h2>
+      <section class="cartao">
+        <p *ngIf="linhas.length === 0" class="vazio">Nenhum músico ativo cadastrado.</p>
+        <div class="tabela-rolagem" *ngIf="linhas.length > 0">
+          <table>
+            <thead>
+              <tr>
+                <th (click)="ordenarPor('nome')">Músico <ng-container *ngTemplateOutlet="seta; context: { $implicit: 'nome' }"></ng-container></th>
+                <th (click)="ordenarPor('instrumento')">Instrumento <ng-container *ngTemplateOutlet="seta; context: { $implicit: 'instrumento' }"></ng-container></th>
+                <th (click)="ordenarPor('evento')">Ensaios do evento <ng-container *ngTemplateOutlet="seta; context: { $implicit: 'evento' }"></ng-container></th>
+                <th (click)="ordenarPor('geral')">Geral <ng-container *ngTemplateOutlet="seta; context: { $implicit: 'geral' }"></ng-container></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let linha of linhas">
+                <td>{{ linha.musico.nome }}</td>
+                <td class="instrumento">{{ linha.instrumento }}</td>
+                <td><span class="selo" [ngClass]="classe(linha.eventoPercentual)">{{ texto(linha.eventoPresencas, linha.eventoTotal, linha.eventoPercentual) }}</span></td>
+                <td><span class="selo" [ngClass]="classe(linha.geralPercentual)">{{ texto(linha.geralPresencas, linha.geralTotal, linha.geralPercentual) }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Naipes -->
+      <h2 class="secao-titulo">NAIPES NOS PRÓXIMOS ENSAIOS · QUEM CONFIRMOU "VOU"</h2>
+      <section class="cartao">
+        <p *ngIf="proximosEnsaios.length === 0" class="vazio">Nenhum ensaio marcado.</p>
+        <div class="ensaio" *ngFor="let ensaio of proximosEnsaios">
+          <h3>{{ ensaio.titulo }} <small>{{ formatarData(ensaio.data) }}<ng-container *ngIf="ensaio.evento"> · {{ ensaio.evento }}</ng-container></small></h3>
+          <div class="naipes">
+            <span class="selo" *ngFor="let naipe of ensaio.naipes" [ngClass]="classeNaipe(naipe.confirmados, naipe.total)">
+              {{ naipe.instrumento }}: {{ naipe.confirmados }} de {{ naipe.total }}
+            </span>
+          </div>
+        </div>
+      </section>
+    </ng-container>
+  </main>
+
+  <!-- Seta da coluna ordenada -->
+  <ng-template #seta let-coluna>
+    <ion-icon *ngIf="colunaOrdem === coluna" [name]="ordemCrescente ? 'arrow-up-outline' : 'arrow-down-outline'"></ion-icon>
+  </ng-template>
+</app-layout>

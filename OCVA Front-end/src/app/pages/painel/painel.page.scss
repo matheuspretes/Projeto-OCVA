@@ -1,0 +1,55 @@
+$background: #0b0c0e;
+$card: #17181c;
+$border: #292b30;
+$gold: #d8ad3f;
+$muted: #8290a5;
+$white: #f1f1f2;
+$verde: #4cc38a;
+$amarelo: #e0b641;
+$vermelho: #e5675d;
+
+:host { --ion-background-color: #{$background}; color: $white; }
+
+.painel-body { max-width: 1120px; margin: 0 auto; padding: 32px 40px 64px; }
+.estado { display: grid; place-items: center; min-height: 240px; color: $muted; }
+
+/* Filtro e legenda */
+.filtros { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+.filtro { display: flex; flex-direction: column; gap: 6px; color: $muted; font-size: .75rem; font-weight: 600; }
+.filtro select { min-width: 260px; min-height: 38px; padding: 0 10px; border: 1px solid $border; border-radius: 8px; background: $card; color: $white; font-size: .9rem; }
+.legenda { display: flex; flex-wrap: wrap; gap: 14px; margin: 0; font-size: .8rem; }
+
+.secao-titulo { margin: 0 0 14px; color: #94a1b5; font-size: .85rem; font-weight: 500; letter-spacing: 3px; }
+.cartao { margin-bottom: 36px; padding: 8px 20px; background: $card; border: 1px solid $border; border-radius: 16px; }
+.vazio { color: $muted; font-size: .9rem; }
+
+/* Tabela */
+.tabela-rolagem { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th { padding: 14px 10px; color: #94a1b5; font-size: .75rem; font-weight: 600; letter-spacing: 1px; text-align: left; text-transform: uppercase; white-space: nowrap; cursor: pointer; user-select: none; }
+th:hover { color: $gold; }
+th ion-icon { vertical-align: -2px; color: $gold; }
+td { padding: 12px 10px; border-top: 1px solid $border; color: $white; }
+td.instrumento { color: $muted; }
+
+/* Selos de cor */
+.selo { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.bom { color: $verde; }
+.medio { color: $amarelo; }
+.baixo { color: $vermelho; }
+.selo.bom { background: rgba($verde, .14); }
+.selo.medio { background: rgba($amarelo, .14); }
+.selo.baixo { background: rgba($vermelho, .14); }
+.selo.sem-dados { background: #2a2c31; color: $muted; }
+
+/* Naipes */
+.ensaio { padding: 14px 0; border-bottom: 1px solid $border; }
+.ensaio:last-child { border-bottom: none; }
+.ensaio h3 { margin: 0 0 10px; font-size: 1rem; }
+.ensaio small { margin-left: 8px; color: $muted; font-size: .8rem; font-weight: 400; }
+.naipes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 700px) {
+  .painel-body { padding: 24px 16px 44px; }
+  .filtro, .filtro select { width: 100%; min-width: 0; }
+}

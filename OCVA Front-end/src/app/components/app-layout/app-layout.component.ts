@@ -5,7 +5,7 @@ import { AlertController, IonContent, IonIcon, IonItem, IonLabel, IonList, IonMe
 import { addIcons } from 'ionicons';
 import {
   addCircleOutline, archiveOutline, arrowBackOutline, bookOutline, calendarOutline, chevronDownOutline, createOutline, documentTextOutline,
-  homeOutline, keyOutline, logOutOutline, notifications, notificationsOutline, musicalNoteOutline, musicalNotesOutline, peopleOutline, personOutline
+  homeOutline, keyOutline, logOutOutline, notifications, notificationsOutline, musicalNoteOutline, musicalNotesOutline, peopleOutline, personOutline, statsChartOutline
 } from 'ionicons/icons';
 import { UsuarioService } from 'src/app/services/usuario-service';
 import { NotificacoesService } from 'src/app/services/notificacoes-service';
@@ -64,6 +64,7 @@ export class AppLayoutComponent implements OnInit {
 
   // Itens depois do "Arquivo"
   readonly itensBase: ItemMenu[] = [
+    { rota: '/painel', rotulo: 'Painel', icone: 'stats-chart-outline', somente: ['maestro', 'diretoria'] },
     { rota: '/musicos', rotulo: 'Músicos', icone: 'people-outline' },
     { rota: '/partituras', rotulo: 'Partituras', icone: 'document-text-outline' },
     { rota: '/codigos-acesso', rotulo: 'Códigos de Acesso', icone: 'key-outline' },
@@ -87,7 +88,7 @@ export class AppLayoutComponent implements OnInit {
   ) {
     addIcons({
       addCircleOutline, archiveOutline, arrowBackOutline, bookOutline, calendarOutline, chevronDownOutline, createOutline, documentTextOutline,
-      homeOutline, keyOutline, logOutOutline, notifications, notificationsOutline, musicalNoteOutline, musicalNotesOutline, peopleOutline, personOutline
+      homeOutline, keyOutline, logOutOutline, notifications, notificationsOutline, musicalNoteOutline, musicalNotesOutline, peopleOutline, personOutline, statsChartOutline
     });
   }
 

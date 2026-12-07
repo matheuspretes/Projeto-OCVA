@@ -71,6 +71,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/musicos/musicos.page').then( m => m.MusicosPage)
   },
   {
+    path: 'painel',
+    loadComponent: () => import('./pages/painel/painel.page').then( m => m.PainelPage)
+  },
+  {
     path: 'musicos/:id',
     loadComponent: () => import('./pages/musico-detalhe/musico-detalhe.page').then( m => m.MusicoDetalhePage)
   },
