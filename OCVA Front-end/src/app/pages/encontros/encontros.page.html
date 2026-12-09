@@ -21,7 +21,7 @@
             <span>Evento</span>
             <select [(ngModel)]="filtroEvento">
               <option value="">Todos os eventos</option>
-              <option *ngFor="let evento of opcoesDeEvento" [value]="evento.chave">{{ evento.titulo }}</option>
+              <option *ngFor="let evento of opcoesDeEvento; trackBy: porChave" [value]="evento.chave">{{ evento.titulo }}</option>
             </select>
           </label>
           <label class="filtro">
@@ -86,9 +86,6 @@
         <span class="desc-label">Descrição:</span>
         <span class="desc-texto">{{ item.descricao || 'Sem descrição' }}</span>
       </div>
-
-      <app-botoes-agenda *ngIf="item.data.getTime() > agora" [titulo]="item.titulo" [inicio]="item.data"
-        [descricao]="item.descricao"></app-botoes-agenda>
 
       <div class="card-divider"></div>
 

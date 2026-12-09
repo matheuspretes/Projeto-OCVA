@@ -5,7 +5,7 @@ import { IonContent, IonIcon, IonItem, IonLabel, IonList, IonMenu, IonMenuButton
 import { addIcons } from 'ionicons';
 import {
   addCircleOutline, archiveOutline, arrowBackOutline, bookOutline, calendarOutline, chevronDownOutline, createOutline, documentTextOutline,
-  homeOutline, keyOutline, logOutOutline, megaphoneOutline, musicalNoteOutline, musicalNotesOutline, peopleOutline, personOutline, statsChartOutline
+  homeOutline, keyOutline, logOutOutline, megaphoneOutline, calendarNumberOutline, musicalNoteOutline, musicalNotesOutline, peopleOutline, personOutline, statsChartOutline
 } from 'ionicons/icons';
 import { UsuarioService } from 'src/app/services/usuario-service';
 import { NotificacoesService } from 'src/app/services/notificacoes-service';
@@ -51,6 +51,7 @@ export class AppLayoutComponent implements OnInit {
   // Itens antes do "Arquivo"
   readonly itensTopo: ItemMenu[] = [
     { rota: '/inicio', rotulo: 'Início', icone: 'home-outline' },
+    { rota: '/calendario', rotulo: 'Calendário', icone: 'calendar-number-outline' },
     { rota: '/mural', rotulo: 'Mural de avisos', icone: 'megaphone-outline' },
     { rota: '/marcar-encontro', rotulo: 'Marcar Encontro', icone: 'add-circle-outline', somente: ['maestro', 'diretoria'] },
     { rota: '/marcar-evento', rotulo: 'Marcar Evento', icone: 'add-circle-outline', somente: ['maestro', 'diretoria'] },
@@ -82,7 +83,7 @@ export class AppLayoutComponent implements OnInit {
   ) {
     addIcons({
       addCircleOutline, archiveOutline, arrowBackOutline, bookOutline, calendarOutline, chevronDownOutline, createOutline, documentTextOutline,
-      homeOutline, keyOutline, logOutOutline, megaphoneOutline, musicalNoteOutline, musicalNotesOutline, peopleOutline, personOutline, statsChartOutline
+      homeOutline, keyOutline, logOutOutline, megaphoneOutline, calendarNumberOutline, musicalNoteOutline, musicalNotesOutline, peopleOutline, personOutline, statsChartOutline
     });
   }
 

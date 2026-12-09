@@ -1,0 +1,66 @@
+$card: #17181c;
+$border: #292b30;
+$gold: #d8ad3f;
+$muted: #8290a5;
+$white: #f1f1f2;
+$cor-ensaio: #d8ad3f;
+$cor-encontro: #6aa9e9;
+$cor-evento: #4cc38a;
+
+:host { color: $white; }
+
+.calendario-body { max-width: 1120px; margin: 0 auto; padding: 28px 24px 64px; }
+.estado { display: grid; place-items: center; min-height: 240px; }
+
+/* Cores por tipo */
+.ensaio { --cor: #{$cor-ensaio}; }
+.encontro { --cor: #{$cor-encontro}; }
+.evento { --cor: #{$cor-evento}; }
+
+/* Cabeçalho */
+.cabecalho { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+.cabecalho h2 { min-width: 200px; margin: 0; color: $white; font-size: 1.4rem; text-align: center; }
+.seta, .botao-hoje { display: inline-flex; align-items: center; justify-content: center; height: 36px; border: 1px solid $border; border-radius: 10px; background: $card; color: $white; cursor: pointer; }
+.seta { width: 36px; font-size: 1.1rem; }
+.botao-hoje { padding: 0 14px; color: $gold; font-weight: 600; }
+.legenda { display: flex; gap: 14px; margin: 0 0 0 auto; font-size: .8rem; }
+.legenda span { color: var(--cor); }
+
+/* Grade */
+.grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.dia-semana { padding: 6px 0; color: $muted; font-size: .75rem; font-weight: 700; letter-spacing: 1px; text-align: center; text-transform: uppercase; }
+.dia { display: flex; flex-direction: column; gap: 3px; min-height: 108px; padding: 6px; border: 1px solid $border; border-radius: 10px; background: $card; color: $white; font: inherit; text-align: left; cursor: pointer; overflow: hidden; }
+.dia:hover { border-color: #3e424d; }
+.dia.fora { opacity: .4; }
+.dia.hoje .numero { background: $gold; color: #181818; }
+.dia.escolhido { border-color: $gold; }
+.numero { align-self: flex-start; min-width: 24px; padding: 2px 6px; border-radius: 12px; font-size: .8rem; font-weight: 700; text-align: center; }
+.item { padding: 2px 6px; border-left: 3px solid var(--cor); border-radius: 4px; background: #202227; color: #dfe1e5; font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item b { color: var(--cor); font-weight: 700; }
+.mais { color: $muted; font-size: .72rem; }
+.pontos { display: none; }
+
+/* Lista do dia escolhido */
+.lista { margin-top: 20px; padding: 18px 20px; background: $card; border: 1px solid $border; border-radius: 14px; }
+.lista h3 { margin: 0 0 12px; color: $white; font-size: 1rem; }
+.vazio, .dica { color: $muted; font-size: .88rem; }
+.dica { margin-top: 16px; text-align: center; }
+.compromisso { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 8px; padding: 10px 12px; border: 1px solid $border; border-radius: 10px; background: #1d1e23; color: $white; font: inherit; text-align: left; cursor: pointer; }
+.compromisso:hover { border-color: $gold; }
+.faixa { align-self: stretch; width: 4px; border-radius: 4px; background: var(--cor); }
+.hora { min-width: 52px; color: $muted; font-size: .85rem; font-weight: 600; }
+.info { display: flex; flex-direction: column; gap: 2px; }
+.info small { color: var(--cor); font-size: .68rem; font-weight: 700; letter-spacing: 1px; }
+.info strong { color: $white; font-size: .95rem; }
+
+/* Celular: os dias mostram só pontinhos coloridos; a lista abaixo mostra os detalhes */
+@media (max-width: 700px) {
+  .calendario-body { padding: 20px 10px 44px; }
+  .cabecalho h2 { min-width: 0; flex: 1; font-size: 1.15rem; }
+  .legenda { width: 100%; margin: 0; justify-content: center; }
+  .grade { gap: 3px; }
+  .dia { min-height: 52px; padding: 4px; align-items: center; }
+  .item, .mais { display: none; }
+  .pontos { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+  .pontos i { width: 6px; height: 6px; border-radius: 50%; background: var(--cor); }
+}

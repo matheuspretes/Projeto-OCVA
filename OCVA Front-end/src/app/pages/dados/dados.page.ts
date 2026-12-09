@@ -61,6 +61,10 @@ export class DadosPage implements OnInit {
   }
 
   ngOnInit() {
+    // Só a diretoria muda o tipo de perfil (a API também confere)
+    if (this.usuarioService.buscarAutenticacao()?.tipo !== 'diretoria') {
+      this.formGroup.get('tipo')?.disable();
+    }
     const usuarioLogado = localStorage.getItem('usuarioAutenticado');
     if (usuarioLogado) {
       this.usuario = JSON.parse(usuarioLogado);
@@ -126,7 +130,8 @@ export class DadosPage implements OnInit {
       return;
     }
 
-    const dados = this.formGroup.value;
+    // getRawValue inclui o campo "tipo" mesmo travado
+    const dados = this.formGroup.getRawValue();
     this.usuario.nome = dados.nome;
     this.usuario.login = dados.login;
     this.usuario.senha = dados.senha;

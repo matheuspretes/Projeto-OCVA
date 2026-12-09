@@ -91,8 +91,8 @@ export class CadastroPage implements OnInit {
       nome: ['', Validators.required],
       login: ['', Validators.required],
       senha: ['', Validators.required],
-      tipo: ['', Validators.required],
-      instrumentos: [[]]
+      tipo: ['musico'],
+      instrumentos: [[], Validators.required]
     });
   }
 

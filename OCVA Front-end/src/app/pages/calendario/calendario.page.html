@@ -1,0 +1,64 @@
+<app-layout titulo="Calendário" icone="calendar-number-outline" secao="/calendario">
+  <main class="calendario-body">
+    <div *ngIf="carregando" class="estado"><ion-spinner name="crescent"></ion-spinner></div>
+
+    <ng-container *ngIf="!carregando">
+      <!-- Mês e navegação -->
+      <header class="cabecalho">
+        <button type="button" class="seta" (click)="mudarMes(-1)" aria-label="Mês anterior">
+          <ion-icon name="chevron-back-outline"></ion-icon>
+        </button>
+        <h2>{{ tituloDoMes }}</h2>
+        <button type="button" class="seta" (click)="mudarMes(1)" aria-label="Próximo mês">
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </button>
+        <button type="button" class="botao-hoje" (click)="irParaHoje()">Hoje</button>
+        <p class="legenda">
+          <span class="ensaio">● Ensaio</span>
+          <span class="encontro">● Encontro</span>
+          <span class="evento">● Evento</span>
+        </p>
+      </header>
+
+      <!-- Grade do mês -->
+      <section class="grade">
+        <div class="dia-semana" *ngFor="let nome of diasDaSemana">{{ nome }}</div>
+        <ng-container *ngFor="let semana of semanas">
+          <button
+            type="button"
+            *ngFor="let dia of semana"
+            class="dia"
+            [class.fora]="!dia.doMes"
+            [class.hoje]="ehHoje(dia.data)"
+            [class.escolhido]="ehEscolhido(dia)"
+            (click)="escolher(dia)"
+          >
+            <span class="numero">{{ dia.data.getDate() }}</span>
+            <span class="item" *ngFor="let item of dia.itens.slice(0, limitePorDia)" [ngClass]="item.tipo">
+              <b>{{ hora(item.data) }}</b> {{ item.titulo }}
+            </span>
+            <span class="mais" *ngIf="dia.itens.length > limitePorDia">+{{ dia.itens.length - limitePorDia }}</span>
+            <span class="pontos">
+              <i *ngFor="let item of dia.itens" [ngClass]="item.tipo"></i>
+            </span>
+          </button>
+        </ng-container>
+      </section>
+
+      <!-- Compromissos do dia escolhido -->
+      <section class="lista" *ngIf="diaEscolhido">
+        <h3>{{ dataPorExtenso(diaEscolhido.data) }}</h3>
+        <p *ngIf="diaEscolhido.itens.length === 0" class="vazio">Nenhum compromisso neste dia.</p>
+        <button type="button" class="compromisso" *ngFor="let item of diaEscolhido.itens" (click)="abrir(item)">
+          <span class="faixa" [ngClass]="item.tipo"></span>
+          <span class="hora">{{ hora(item.data) }}</span>
+          <span class="info">
+            <small [ngClass]="item.tipo">{{ item.rotulo | uppercase }}</small>
+            <strong>{{ item.titulo }}</strong>
+          </span>
+        </button>
+      </section>
+      <p class="dica" *ngIf="!diaEscolhido">Clique em um dia para ver os compromissos.</p>
+    </ng-container>
+  </main>
+</app-layout>

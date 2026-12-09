@@ -72,8 +72,6 @@
             <ion-icon name="document-text-outline"></ion-icon> {{ c.descricao || 'Sem descrição cadastrada' }}
           </span>
         </div>
-        <app-botoes-agenda *ngIf="c" [titulo]="c.titulo" [inicio]="c.data + 'T' + c.hora"
-          [local]="c.local" [descricao]="c.descricao"></app-botoes-agenda>
       </div>
     </ng-template>
 

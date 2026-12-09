@@ -44,8 +44,6 @@
         </div>
 
         <p class="descricao">{{ evento.descricao || 'Sem descrição cadastrada.' }}</p>
-        <app-botoes-agenda *ngIf="aindaVaiAcontecer" [titulo]="evento.titulo || 'Evento'" [inicio]="evento.data" [local]="evento.local"
-          [descricao]="evento.descricao"></app-botoes-agenda>
       </section>
 
       <!-- Informações (edição) -->

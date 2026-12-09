@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 import { Usuario } from '../models/usuario';
 import { CodigoAcesso } from '../models/codigo-acesso';
 import { environment } from 'src/environments/environment';
+const CHAVE_TOKEN = 'tokenAcesso';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -15,10 +17,9 @@ export class UsuarioService {
     
   }
 
-  autenticar(login: string, senha: string): Observable<Usuario> {
-    return this.http.post<Usuario>(`${this.API_URL}/login`, null, {
-      params: {login,senha,},
-    });
+  // Login e senha vão no corpo da requisição (nunca na URL); a API devolve o token de acesso
+  autenticar(login: string, senha: string): Observable<{ token: string; usuario: Usuario }> {
+    return this.http.post<{ token: string; usuario: Usuario }>(`${this.API_URL}/login`, { login, senha });
   }
 
   cadastrar(usuario: Usuario): Observable<Usuario> {
@@ -64,12 +65,25 @@ export class UsuarioService {
     return JSON.parse(localStorage.getItem('usuarioAutenticado') || '{}');
   }
 
-  registrarAutenticacao(usuario: Usuario) {
+  // O token é guardado à parte e vai em todas as chamadas à API (ver autenticacao.interceptor.ts)
+  registrarAutenticacao(usuario: Usuario, token?: string) {
     localStorage.setItem('usuarioAutenticado', JSON.stringify(usuario));
+    if (token) {
+      localStorage.setItem(CHAVE_TOKEN, token);
+    }
+  }
+
+  buscarToken(): string | null {
+    return localStorage.getItem(CHAVE_TOKEN);
+  }
+
+  estaLogado(): boolean {
+    return !!this.buscarToken() && !!this.buscarAutenticacao()?.id;
   }
 
   encerrarAutenticacao() {
     localStorage.removeItem('usuarioAutenticado');
+    localStorage.removeItem(CHAVE_TOKEN);
   }
 
   AlterarDadosUsuario(usuario: Usuario): Observable<Usuario> {

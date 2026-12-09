@@ -117,14 +117,8 @@
           <div class="form-group">
             <p class="form-group-title">Perfil</p>
 
-            <ion-item class="field">
-              <ion-label position="stacked">Selecionar tipo</ion-label>
-              <ion-select formControlName="tipo" placeholder="Escolha uma opção">
-                <ion-select-option value="musico">Músico</ion-select-option>
-                <ion-select-option value="maestro">Maestro</ion-select-option>
-                <ion-select-option value="diretoria">Diretoria</ion-select-option>
-              </ion-select>
-            </ion-item>
+            <!-- Todo cadastro entra como músico; a diretoria muda o tipo depois, na tela de Músicos -->
+            <p class="aviso-tipo">Sua conta será criada como <strong>músico</strong>. Se você for maestro ou da diretoria, peça para a diretoria alterar.</p>
 
             <ion-item *ngIf="formGroup.get('tipo')?.value === 'musico'" class="field">
               <ion-label position="stacked">Instrumentos</ion-label>

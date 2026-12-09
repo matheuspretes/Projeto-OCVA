@@ -11,7 +11,6 @@ import {
 } from 'ionicons/icons';
 import { forkJoin } from 'rxjs';
 
-import { BotoesAgendaComponent } from 'src/app/components/botoes-agenda/botoes-agenda.component';
 import { AppLayoutComponent } from 'src/app/components/app-layout/app-layout.component';
 import { Evento } from 'src/app/models/evento';
 import { EventoMarcado } from 'src/app/models/evento-marcado';
@@ -55,7 +54,7 @@ interface CardEvento {
   templateUrl: './eventos.page.html',
   styleUrls: ['./eventos.page.scss'],
   standalone: true,
-  imports: [AppLayoutComponent, BotoesAgendaComponent, CommonModule, FormsModule, IonIcon, IonButton, IonSpinner]
+  imports: [AppLayoutComponent, CommonModule, FormsModule, IonIcon, IonButton, IonSpinner]
 })
 export class EventosPage implements OnInit {
   proximos: CardEvento[] = [];

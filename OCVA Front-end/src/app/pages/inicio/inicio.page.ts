@@ -8,7 +8,6 @@ import {
   addCircleOutline, barChartOutline, calendarOutline, documentTextOutline, gridOutline,
   locationOutline, megaphoneOutline, musicalNoteOutline, musicalNotesOutline, peopleOutline, personOutline, timeOutline
 } from 'ionicons/icons';
-import { BotoesAgendaComponent } from 'src/app/components/botoes-agenda/botoes-agenda.component';
 import { AppLayoutComponent } from 'src/app/components/app-layout/app-layout.component';
 import { TipoUsuario } from 'src/app/constantes/tipo-usuario';
 import { Encontro } from 'src/app/models/encontro';
@@ -50,7 +49,7 @@ type Enquete = 'ensaio' | 'evento';
   templateUrl: './inicio.page.html',
   styleUrls: ['./inicio.page.scss'],
   standalone: true,
-  imports: [AppLayoutComponent, BotoesAgendaComponent, CommonModule, RouterLink, IonIcon, IonGrid, IonRow, IonCol]
+  imports: [AppLayoutComponent, CommonModule, RouterLink, IonIcon, IonGrid, IonRow, IonCol]
 })
 export class InicioPage implements OnInit {
   tipoUsuario: TipoUsuario | null = null;
