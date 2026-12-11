@@ -13,6 +13,8 @@ Sistema de gestão da Orquestra: agenda, ensaios, presenças, partituras e aviso
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Firebase](https://img.shields.io/badge/Firebase-Notificações-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/)
 
+Vídeo de exposição: https://www.youtube.com/watch?v=8uXqJUd8bvY
+
 Sobre
 
 O OCVA é um sistema web (que também funciona no celular) feito para organizar a rotina de uma orquestra. Ele reúne em um só lugar a agenda de encontros e eventos, o registro de ensaios e presenças, as partituras e os avisos da coordenação.
